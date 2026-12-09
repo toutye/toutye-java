@@ -1,0 +1,41 @@
+package com.toutye.event;
+
+import java.time.Instant;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * An event of a type this library does not know (such as {@code webhook.test}), with its data
+ * as a map.
+ */
+public final class UnknownEvent extends WebhookEvent {
+    private final Map<String, Object> data;
+
+    /**
+     * Creates the event.
+     *
+     * @param id the id
+     * @param type the type
+     * @param created when it happened
+     * @param data the raw data
+     */
+    public UnknownEvent(String id, String type, Instant created, Map<String, Object> data) {
+        super(id, type, created);
+        this.data = data == null ? Collections.emptyMap() : Collections.unmodifiableMap(new LinkedHashMap<>(data));
+    }
+
+    /**
+     * The raw data.
+     *
+     * @return an unmodifiable map
+     */
+    public Map<String, Object> getData() {
+        return data;
+    }
+
+    @Override
+    public String toString() {
+        return "UnknownEvent{" + fieldsString() + ", data=" + data + "}";
+    }
+}

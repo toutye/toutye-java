@@ -1,0 +1,139 @@
+package com.toutye;
+
+import com.toutye.model.Contact;
+import com.toutye.model.ContactErase;
+import com.toutye.model.ContactList;
+import com.toutye.param.ContactConsentParams;
+import com.toutye.param.ContactCreateParams;
+import com.toutye.param.ContactListParams;
+import com.toutye.param.ContactUpdateParams;
+import java.util.Map;
+
+/**
+ * Contacts: {@code /v1/contacts}.
+ */
+public final class ContactsService {
+    private final Requester r;
+
+    ContactsService(Requester r) {
+        this.r = r;
+    }
+
+    /**
+     * Creates a contact.
+     *
+     * @param params the params
+     * @return the answer
+     */
+    public Contact create(ContactCreateParams params) {
+        return create(params, null);
+    }
+
+    /**
+     * Creates a contact. With request options (an idempotency key makes it safe to retry).
+     *
+     * @param params the params
+     * @param options the options, or null
+     * @return the answer
+     */
+    public Contact create(ContactCreateParams params, RequestOptions options) {
+        return r.json("POST", "/v1/contacts", null, params, Contact.class, Paging.key(options));
+    }
+
+    /**
+     * One page of contacts, newest first.
+     *
+     * @return the answer
+     */
+    public ContactList list() {
+        return list(null);
+    }
+
+    /**
+     * One page of contacts, newest first.
+     *
+     * @param params the params, or null
+     * @return the answer
+     */
+    public ContactList list(ContactListParams params) {
+        return r.json("GET", "/v1/contacts", params == null ? null : params.toQueryParams(), null, ContactList.class, null);
+    }
+
+    /**
+     * Every contact, page after page, fetched as you iterate.
+     *
+     * @return the items
+     */
+    public AutoPagingIterable<Contact> listAutoPaging() {
+        return listAutoPaging(null);
+    }
+
+    /**
+     * Every contact matching the filters, page after page, fetched as you iterate.
+     *
+     * @param params filters, or null
+     * @return the items
+     */
+    public AutoPagingIterable<Contact> listAutoPaging(ContactListParams params) {
+        ContactListParams p = params == null ? ContactListParams.builder().build() : params;
+        return new AutoPagingIterable<>(before -> {
+            Map<String, String> q = p.toQueryParams();
+            Paging.setBefore(q, before);
+            return r.json("GET", "/v1/contacts", q, null, ContactList.class, null).getData();
+        }, p.getBefore(), Contact::getCreatedAt);
+    }
+
+    /**
+     * A contact.
+     *
+     * @param id the id
+     * @return the answer
+     */
+    public Contact get(String id) {
+        return r.json("GET", "/v1/contacts/" + Requester.id(id), null, null, Contact.class, null);
+    }
+
+    /**
+     * Changes a contact; unset fields stay as they are.
+     *
+     * @param id the id
+     * @param params the params
+     * @return the answer
+     */
+    public Contact update(String id, ContactUpdateParams params) {
+        return r.json("PATCH", "/v1/contacts/" + Requester.id(id), null, params, Contact.class, null);
+    }
+
+    /**
+     * Asks for a contact and its data to be erased.
+     *
+     * @param id the id
+     * @return the answer
+     */
+    public ContactErase delete(String id) {
+        return r.json("DELETE", "/v1/contacts/" + Requester.id(id), null, null, ContactErase.class, null);
+    }
+
+    /**
+     * Records a contact's consent or opt-out.
+     *
+     * @param id the id
+     * @param params the params
+     * @return the answer
+     */
+    public Contact setConsent(String id, ContactConsentParams params) {
+        return setConsent(id, params, null);
+    }
+
+    /**
+     * Records a contact's consent or opt-out. With request options (an idempotency key makes it safe to retry).
+     *
+     * @param id the id
+     * @param params the params
+     * @param options the options, or null
+     * @return the answer
+     */
+    public Contact setConsent(String id, ContactConsentParams params, RequestOptions options) {
+        return r.json("POST", "/v1/contacts/" + Requester.id(id) + "/consent", null, params, Contact.class, Paging.key(options));
+    }
+}
