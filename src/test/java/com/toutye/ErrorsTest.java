@@ -54,6 +54,9 @@ class ErrorsTest {
         assertEquals("The phone is not valid.", e.getMessage());
         assertEquals("to", e.getField());
         assertEquals("req_42", e.getRequestId());
+        ToutyeException nf = fail(404, err("not_found", "Gone", null), "X-Request-Id", "req_7k2m");
+        assertInstanceOf(NotFoundException.class, nf);
+        assertEquals("req_7k2m", nf.getRequestId());
         ToutyeException noId = fail(404, err("not_found", "Gone", null));
         assertNull(noId.getRequestId());
         assertNull(noId.getField());

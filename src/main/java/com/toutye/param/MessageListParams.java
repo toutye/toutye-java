@@ -11,6 +11,7 @@ import java.util.Map;
 public final class MessageListParams {
     private final Integer limit;
     private final Instant before;
+    private final String beforeId;
     private final String status;
     private final String direction;
     private final String from;
@@ -22,6 +23,7 @@ public final class MessageListParams {
     private MessageListParams(Builder b) {
         this.limit = b.limit;
         this.before = b.before;
+        this.beforeId = b.beforeId;
         this.status = b.status;
         this.direction = b.direction;
         this.from = b.from;
@@ -49,6 +51,7 @@ public final class MessageListParams {
         return new Builder()
             .limit(limit)
             .before(before)
+            .beforeId(beforeId)
             .status(status)
             .direction(direction)
             .from(from)
@@ -74,6 +77,15 @@ public final class MessageListParams {
      */
     public Instant getBefore() {
         return before;
+    }
+
+    /**
+     * With before: the id of the last item you have, so items sharing its time are not skipped.
+     *
+     * @return the beforeId, or null when unset
+     */
+    public String getBeforeId() {
+        return beforeId;
     }
 
     /**
@@ -152,6 +164,9 @@ public final class MessageListParams {
         if (before != null) {
             q.put("before", DateTimeFormatter.ISO_INSTANT.format(before));
         }
+        if (beforeId != null) {
+            q.put("beforeId", String.valueOf(beforeId));
+        }
         if (status != null) {
             q.put("status", String.valueOf(status));
         }
@@ -178,7 +193,7 @@ public final class MessageListParams {
 
     @Override
     public String toString() {
-        return "MessageListParams{" + "limit=" + limit + ", " + "before=" + before + ", " + "status=" + status + ", " + "direction=" + direction + ", " + "from=" + from + ", " + "conversationId=" + conversationId + ", " + "contactId=" + contactId + ", " + "clientRef=" + clientRef + ", " + "since=" + since + "}";
+        return "MessageListParams{" + "limit=" + limit + ", " + "before=" + before + ", " + "beforeId=" + beforeId + ", " + "status=" + status + ", " + "direction=" + direction + ", " + "from=" + from + ", " + "conversationId=" + conversationId + ", " + "contactId=" + contactId + ", " + "clientRef=" + clientRef + ", " + "since=" + since + "}";
     }
 
     /**
@@ -187,6 +202,7 @@ public final class MessageListParams {
     public static final class Builder {
         private Integer limit;
         private Instant before;
+        private String beforeId;
         private String status;
         private String direction;
         private String from;
@@ -217,6 +233,17 @@ public final class MessageListParams {
          */
         public Builder before(Instant before) {
             this.before = before;
+            return this;
+        }
+
+        /**
+         * With before: the id of the last item you have, so items sharing its time are not skipped.
+         *
+         * @param beforeId the value, or null to unset
+         * @return this builder
+         */
+        public Builder beforeId(String beforeId) {
+            this.beforeId = beforeId;
             return this;
         }
 

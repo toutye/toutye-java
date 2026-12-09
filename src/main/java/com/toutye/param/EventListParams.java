@@ -11,11 +11,13 @@ import java.util.Map;
 public final class EventListParams {
     private final Integer limit;
     private final Instant before;
+    private final String beforeId;
     private final String type;
 
     private EventListParams(Builder b) {
         this.limit = b.limit;
         this.before = b.before;
+        this.beforeId = b.beforeId;
         this.type = b.type;
     }
 
@@ -37,6 +39,7 @@ public final class EventListParams {
         return new Builder()
             .limit(limit)
             .before(before)
+            .beforeId(beforeId)
             .type(type);
     }
 
@@ -56,6 +59,15 @@ public final class EventListParams {
      */
     public Instant getBefore() {
         return before;
+    }
+
+    /**
+     * With before: the id of the last item you have, so items sharing its time are not skipped.
+     *
+     * @return the beforeId, or null when unset
+     */
+    public String getBeforeId() {
+        return beforeId;
     }
 
     /**
@@ -80,6 +92,9 @@ public final class EventListParams {
         if (before != null) {
             q.put("before", DateTimeFormatter.ISO_INSTANT.format(before));
         }
+        if (beforeId != null) {
+            q.put("beforeId", String.valueOf(beforeId));
+        }
         if (type != null) {
             q.put("type", String.valueOf(type));
         }
@@ -88,7 +103,7 @@ public final class EventListParams {
 
     @Override
     public String toString() {
-        return "EventListParams{" + "limit=" + limit + ", " + "before=" + before + ", " + "type=" + type + "}";
+        return "EventListParams{" + "limit=" + limit + ", " + "before=" + before + ", " + "beforeId=" + beforeId + ", " + "type=" + type + "}";
     }
 
     /**
@@ -97,6 +112,7 @@ public final class EventListParams {
     public static final class Builder {
         private Integer limit;
         private Instant before;
+        private String beforeId;
         private String type;
 
         private Builder() {
@@ -121,6 +137,17 @@ public final class EventListParams {
          */
         public Builder before(Instant before) {
             this.before = before;
+            return this;
+        }
+
+        /**
+         * With before: the id of the last item you have, so items sharing its time are not skipped.
+         *
+         * @param beforeId the value, or null to unset
+         * @return this builder
+         */
+        public Builder beforeId(String beforeId) {
+            this.beforeId = beforeId;
             return this;
         }
 

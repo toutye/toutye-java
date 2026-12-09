@@ -6,8 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * An event of a type this library does not know (such as {@code webhook.test}), with its data
- * as a map.
+ * An event of a type this library does not know, with its data
+ * as a map. Newer API versions may add types.
  */
 public final class UnknownEvent extends WebhookEvent {
     private final Map<String, Object> data;

@@ -49,8 +49,9 @@ public final class MessagesService {
     }
 
     /**
-     * Sends many messages in one request. Each message without an idempotencyKey gets a new one,
-     * so the batch is safe to retry.
+     * Sends many messages in one request, with an Idempotency-Key header (a new one unless given in
+     * the options). Each message without an idempotencyKey also gets a new one, so the batch is
+     * safe to retry.
      *
      * @param params the messages
      * @return what was accepted and refused
@@ -116,11 +117,11 @@ public final class MessagesService {
      */
     public AutoPagingIterable<Message> listAutoPaging(MessageListParams params) {
         MessageListParams p = params == null ? MessageListParams.builder().build() : params;
-        return new AutoPagingIterable<>(before -> {
+        return new AutoPagingIterable<>((before, beforeId) -> {
             Map<String, String> q = p.toQueryParams();
-            Paging.setBefore(q, before);
+            Paging.setCursor(q, before, beforeId);
             return r.json("GET", "/v1/messages", q, null, MessageList.class, null).getData();
-        }, p.getBefore(), Message::getCreatedAt);
+        }, p.getBefore(), p.getBeforeId(), p.getLimit(), Message::getCreatedAt, Message::getId);
     }
 
     /**

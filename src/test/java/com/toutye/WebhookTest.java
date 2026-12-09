@@ -12,6 +12,7 @@ import com.toutye.event.MessageDeliveredEvent;
 import com.toutye.event.MessageFailedEvent;
 import com.toutye.event.UnknownEvent;
 import com.toutye.event.WebhookEvent;
+import com.toutye.event.WebhookTestEvent;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
@@ -114,13 +115,22 @@ class WebhookTest {
     }
 
     @Test
+    void webhookTestIsTyped() {
+        byte[] body = "{\"id\":\"ev_w\",\"type\":\"webhook.test\",\"created\":\"2026-12-09T10:00:00Z\",\"data\":{\"message\":\"hello\"}}"
+            .getBytes(StandardCharsets.UTF_8);
+        WebhookTestEvent w = assertInstanceOf(WebhookTestEvent.class,
+            Webhook.verify(body, headers(NOW, "v1=" + Webhook.sign(SECRET, NOW, body)), SECRET, AT_NOW));
+        assertEquals("hello", w.getData().getMessage());
+    }
+
+    @Test
     void unknownTypeIsNotAnError() {
-        byte[] body = "{\"id\":\"ev_t\",\"type\":\"webhook.test\",\"created\":\"2026-12-09T10:00:00Z\",\"data\":{\"hello\":\"world\",\"n\":2}}"
+        byte[] body = "{\"id\":\"ev_t\",\"type\":\"brand.new_thing\",\"created\":\"2026-12-09T10:00:00Z\",\"data\":{\"hello\":\"world\",\"n\":2}}"
             .getBytes(StandardCharsets.UTF_8);
         WebhookEvent e = Webhook.verify(body, headers(NOW, "v1=" + Webhook.sign(SECRET, NOW, body)), SECRET, AT_NOW);
         UnknownEvent u = assertInstanceOf(UnknownEvent.class, e);
         assertEquals("ev_t", u.getId());
-        assertEquals("webhook.test", u.getType());
+        assertEquals("brand.new_thing", u.getType());
         assertEquals(Instant.parse("2026-12-09T10:00:00Z"), u.getCreated());
         assertEquals("world", u.getData().get("hello"));
     }
@@ -136,7 +146,7 @@ class WebhookTest {
 
     @Test
     void everyKnownTypeParses() {
-        assertEquals(16, EventTypes.all().size());
+        assertEquals(17, EventTypes.all().size());
         byte[] body = ("{\"id\":\"ev_f\",\"type\":\"message.failed\",\"created\":\"2026-12-09T10:00:00Z\",\"data\":{\"messageId\":\"m\","
             + "\"at\":\"2026-12-09T10:00:00Z\",\"error\":{\"code\":\"131026\",\"message\":\"Undeliverable\"}}}").getBytes(StandardCharsets.UTF_8);
         MessageFailedEvent f = assertInstanceOf(MessageFailedEvent.class,

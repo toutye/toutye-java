@@ -11,6 +11,7 @@ import java.util.Map;
 public final class ContactListParams {
     private final Integer limit;
     private final Instant before;
+    private final String beforeId;
     private final String search;
     private final String tag;
     private final String phone;
@@ -18,6 +19,7 @@ public final class ContactListParams {
     private ContactListParams(Builder b) {
         this.limit = b.limit;
         this.before = b.before;
+        this.beforeId = b.beforeId;
         this.search = b.search;
         this.tag = b.tag;
         this.phone = b.phone;
@@ -41,6 +43,7 @@ public final class ContactListParams {
         return new Builder()
             .limit(limit)
             .before(before)
+            .beforeId(beforeId)
             .search(search)
             .tag(tag)
             .phone(phone);
@@ -62,6 +65,15 @@ public final class ContactListParams {
      */
     public Instant getBefore() {
         return before;
+    }
+
+    /**
+     * With before: the id of the last item you have, so items sharing its time are not skipped.
+     *
+     * @return the beforeId, or null when unset
+     */
+    public String getBeforeId() {
+        return beforeId;
     }
 
     /**
@@ -104,6 +116,9 @@ public final class ContactListParams {
         if (before != null) {
             q.put("before", DateTimeFormatter.ISO_INSTANT.format(before));
         }
+        if (beforeId != null) {
+            q.put("beforeId", String.valueOf(beforeId));
+        }
         if (search != null) {
             q.put("search", String.valueOf(search));
         }
@@ -118,7 +133,7 @@ public final class ContactListParams {
 
     @Override
     public String toString() {
-        return "ContactListParams{" + "limit=" + limit + ", " + "before=" + before + ", " + "search=" + search + ", " + "tag=" + tag + ", " + "phone=" + phone + "}";
+        return "ContactListParams{" + "limit=" + limit + ", " + "before=" + before + ", " + "beforeId=" + beforeId + ", " + "search=" + search + ", " + "tag=" + tag + ", " + "phone=" + phone + "}";
     }
 
     /**
@@ -127,6 +142,7 @@ public final class ContactListParams {
     public static final class Builder {
         private Integer limit;
         private Instant before;
+        private String beforeId;
         private String search;
         private String tag;
         private String phone;
@@ -153,6 +169,17 @@ public final class ContactListParams {
          */
         public Builder before(Instant before) {
             this.before = before;
+            return this;
+        }
+
+        /**
+         * With before: the id of the last item you have, so items sharing its time are not skipped.
+         *
+         * @param beforeId the value, or null to unset
+         * @return this builder
+         */
+        public Builder beforeId(String beforeId) {
+            this.beforeId = beforeId;
             return this;
         }
 

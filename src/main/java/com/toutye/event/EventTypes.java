@@ -28,6 +28,7 @@ public final class EventTypes {
         m.put(WalletLowBalanceEvent.TYPE, WalletLowBalanceEvent.class);
         m.put(WalletTopUpReceivedEvent.TYPE, WalletTopUpReceivedEvent.class);
         m.put(EndpointVerificationEvent.TYPE, EndpointVerificationEvent.class);
+        m.put(WebhookTestEvent.TYPE, WebhookTestEvent.class);
         TYPES = Collections.unmodifiableMap(m);
     }
 

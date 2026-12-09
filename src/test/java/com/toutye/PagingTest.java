@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.toutye.model.Event;
 import com.toutye.model.Message;
+import com.toutye.param.ContactListParams;
 import com.toutye.param.EventListParams;
 import com.toutye.param.MessageListParams;
 import java.time.Duration;
@@ -29,21 +30,41 @@ class PagingTest {
     }
 
     @Test
-    void followsCursorUntilEmptyPage() {
+    void sendsBeforeAndBeforeIdAndStopsOnShortPage() {
         t.reply(200, page(msg("m1", "2026-12-09T10:00:03Z"), msg("m2", "2026-12-09T10:00:02Z")))
-            .reply(200, page(msg("m3", "2026-12-09T10:00:01Z")))
-            .reply(200, page());
+            .reply(200, page(msg("m3", "2026-12-09T10:00:02Z"), msg("m4", "2026-12-09T10:00:01Z")))
+            .reply(200, page(msg("m5", "2026-12-09T10:00:00Z")));
         List<String> ids = new ArrayList<>();
         for (Message m : client.messages().listAutoPaging(MessageListParams.builder().limit(2).status("sent").build())) {
             ids.add(m.getId());
         }
-        assertEquals(List.of("m1", "m2", "m3"), ids);
+        assertEquals(List.of("m1", "m2", "m3", "m4", "m5"), ids);
         assertEquals(3, t.requests.size());
         assertEquals("https://api.example.test/v1/messages?limit=2&status=sent", t.requests.get(0).getUri().toString());
-        assertEquals("https://api.example.test/v1/messages?limit=2&status=sent&before=2026-12-09T10%3A00%3A02Z",
+        assertEquals("https://api.example.test/v1/messages?limit=2&status=sent&before=2026-12-09T10%3A00%3A02Z&beforeId=m2",
             t.requests.get(1).getUri().toString());
-        assertEquals("https://api.example.test/v1/messages?limit=2&status=sent&before=2026-12-09T10%3A00%3A01Z",
+        assertEquals("https://api.example.test/v1/messages?limit=2&status=sent&before=2026-12-09T10%3A00%3A01Z&beforeId=m4",
             t.requests.get(2).getUri().toString());
+    }
+
+    @Test
+    void withoutLimitStopsOnlyOnEmptyPage() {
+        t.reply(200, page(msg("m1", "2026-12-09T10:00:03Z")))
+            .reply(200, page(msg("m2", "2026-12-09T10:00:02Z")))
+            .reply(200, page());
+        assertEquals(2, client.messages().listAutoPaging().stream().count());
+        assertEquals(3, t.requests.size());
+        assertEquals("https://api.example.test/v1/messages?before=2026-12-09T10%3A00%3A02Z&beforeId=m2",
+            t.requests.get(2).getUri().toString());
+    }
+
+    @Test
+    void callersCursorStartsTheWalk() {
+        t.reply(200, page());
+        client.contacts().listAutoPaging(ContactListParams.builder().before(java.time.Instant.parse("2026-12-01T00:00:00Z"))
+            .beforeId("ct_9").build()).stream().count();
+        assertEquals("https://api.example.test/v1/contacts?before=2026-12-01T00%3A00%3A00Z&beforeId=ct_9",
+            t.last().getUri().toString());
     }
 
     @Test
@@ -76,7 +97,7 @@ class PagingTest {
             .collect(Collectors.toList());
         assertEquals(1, events.size());
         assertEquals("m", events.get(0).getData().get("messageId"));
-        assertEquals("https://api.example.test/v1/events?type=message.sent&before=2026-12-09T10%3A00%3A00.500Z",
+        assertEquals("https://api.example.test/v1/events?type=message.sent&before=2026-12-09T10%3A00%3A00.500Z&beforeId=ev_1",
             t.requests.get(1).getUri().toString());
     }
 }
