@@ -54,7 +54,8 @@ public final class EventsService {
         return new AutoPagingIterable<>((before, beforeId) -> {
             Map<String, String> q = p.toQueryParams();
             Paging.setCursor(q, before, beforeId);
-            return r.json("GET", "/v1/events", q, null, EventList.class, null).getData();
-        }, p.getBefore(), p.getBeforeId(), p.getLimit(), Event::getCreated, Event::getId);
+            EventList page = r.json("GET", "/v1/events", q, null, EventList.class, null);
+            return new AutoPagingIterable.Page<>(page.getData(), page.hasMore());
+        }, p.getBefore(), p.getBeforeId(), Event::getCreated, Event::getId);
     }
 }

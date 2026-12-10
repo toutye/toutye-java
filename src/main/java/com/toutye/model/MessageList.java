@@ -12,6 +12,8 @@ import java.util.List;
 public final class MessageList {
     @JsonProperty("data")
     private List<Message> data;
+    @JsonProperty("hasMore")
+    private boolean hasMore;
 
     private MessageList() {
     }
@@ -25,8 +27,17 @@ public final class MessageList {
         return data == null ? Collections.emptyList() : Collections.unmodifiableList(data);
     }
 
+    /**
+     * true when there is another page: ask again with before and beforeId set from the last item.
+     *
+     * @return the hasMore
+     */
+    public boolean hasMore() {
+        return hasMore;
+    }
+
     @Override
     public String toString() {
-        return "MessageList{" + "data=" + data + "}";
+        return "MessageList{" + "data=" + data + ", " + "hasMore=" + hasMore + "}";
     }
 }

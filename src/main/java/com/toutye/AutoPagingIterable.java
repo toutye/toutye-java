@@ -11,25 +11,23 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 /**
- * Every item of a list, page after page, fetched lazily as you iterate. Each call to
- * {@link #iterator()} starts again from the first page.
+ * Every item of a list, page after page while the server says it has more, fetched lazily as you
+ * iterate. Each call to {@link #iterator()} starts again from the first page.
  *
  * @param <T> the item type
  */
 public final class AutoPagingIterable<T> implements Iterable<T> {
-    private final BiFunction<Instant, String, List<T>> fetch;
+    private final BiFunction<Instant, String, Page<T>> fetch;
     private final Instant startBefore;
     private final String startBeforeId;
-    private final Integer limit;
     private final Function<T, Instant> time;
     private final Function<T, String> id;
 
-    AutoPagingIterable(BiFunction<Instant, String, List<T>> fetch, Instant startBefore, String startBeforeId, Integer limit,
+    AutoPagingIterable(BiFunction<Instant, String, Page<T>> fetch, Instant startBefore, String startBeforeId,
                        Function<T, Instant> time, Function<T, String> id) {
         this.fetch = fetch;
         this.startBefore = startBefore;
         this.startBeforeId = startBeforeId;
-        this.limit = limit;
         this.time = time;
         this.id = id;
     }
@@ -71,13 +69,13 @@ public final class AutoPagingIterable<T> implements Iterable<T> {
                         before = nextBefore;
                         beforeId = nextId;
                     }
-                    List<T> items = fetch.apply(before, beforeId);
-                    if (items == null || items.isEmpty()) {
+                    Page<T> p = fetch.apply(before, beforeId);
+                    if (p == null || p.items == null || p.items.isEmpty()) {
                         done = true;
                         break;
                     }
-                    lastPage = limit != null && items.size() < limit;
-                    page = items.iterator();
+                    lastPage = !p.hasMore;
+                    page = p.items.iterator();
                 }
                 return !done;
             }
@@ -91,5 +89,16 @@ public final class AutoPagingIterable<T> implements Iterable<T> {
                 return last;
             }
         };
+    }
+
+    /** One page: its items and whether the server has more after it. */
+    static final class Page<T> {
+        final List<T> items;
+        final boolean hasMore;
+
+        Page(List<T> items, boolean hasMore) {
+            this.items = items;
+            this.hasMore = hasMore;
+        }
     }
 }

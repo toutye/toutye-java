@@ -73,7 +73,7 @@ public final class MessageReceivedData {
     }
 
     /**
-     * The at.
+     * When it arrived (ISO 8601).
      *
      * @return the at
      */

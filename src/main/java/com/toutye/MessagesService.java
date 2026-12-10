@@ -120,8 +120,9 @@ public final class MessagesService {
         return new AutoPagingIterable<>((before, beforeId) -> {
             Map<String, String> q = p.toQueryParams();
             Paging.setCursor(q, before, beforeId);
-            return r.json("GET", "/v1/messages", q, null, MessageList.class, null).getData();
-        }, p.getBefore(), p.getBeforeId(), p.getLimit(), Message::getCreatedAt, Message::getId);
+            MessageList page = r.json("GET", "/v1/messages", q, null, MessageList.class, null);
+            return new AutoPagingIterable.Page<>(page.getData(), page.hasMore());
+        }, p.getBefore(), p.getBeforeId(), Message::getCreatedAt, Message::getId);
     }
 
     /**

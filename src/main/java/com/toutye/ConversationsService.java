@@ -57,8 +57,9 @@ public final class ConversationsService {
         return new AutoPagingIterable<>((before, beforeId) -> {
             Map<String, String> q = p.toQueryParams();
             Paging.setCursor(q, before, beforeId);
-            return r.json("GET", "/v1/conversations", q, null, ConversationList.class, null).getData();
-        }, p.getBefore(), p.getBeforeId(), p.getLimit(), Conversation::getCreatedAt, Conversation::getId);
+            ConversationList page = r.json("GET", "/v1/conversations", q, null, ConversationList.class, null);
+            return new AutoPagingIterable.Page<>(page.getData(), page.hasMore());
+        }, p.getBefore(), p.getBeforeId(), Conversation::getCreatedAt, Conversation::getId);
     }
 
     /**

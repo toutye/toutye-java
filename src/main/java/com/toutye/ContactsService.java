@@ -79,8 +79,9 @@ public final class ContactsService {
         return new AutoPagingIterable<>((before, beforeId) -> {
             Map<String, String> q = p.toQueryParams();
             Paging.setCursor(q, before, beforeId);
-            return r.json("GET", "/v1/contacts", q, null, ContactList.class, null).getData();
-        }, p.getBefore(), p.getBeforeId(), p.getLimit(), Contact::getCreatedAt, Contact::getId);
+            ContactList page = r.json("GET", "/v1/contacts", q, null, ContactList.class, null);
+            return new AutoPagingIterable.Page<>(page.getData(), page.hasMore());
+        }, p.getBefore(), p.getBeforeId(), Contact::getCreatedAt, Contact::getId);
     }
 
     /**

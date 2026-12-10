@@ -12,6 +12,8 @@ import java.util.List;
 public final class EventList {
     @JsonProperty("data")
     private List<Event> data;
+    @JsonProperty("hasMore")
+    private boolean hasMore;
 
     private EventList() {
     }
@@ -25,8 +27,17 @@ public final class EventList {
         return data == null ? Collections.emptyList() : Collections.unmodifiableList(data);
     }
 
+    /**
+     * true when there is another page: ask again with before and beforeId set from the last item.
+     *
+     * @return the hasMore
+     */
+    public boolean hasMore() {
+        return hasMore;
+    }
+
     @Override
     public String toString() {
-        return "EventList{" + "data=" + data + "}";
+        return "EventList{" + "data=" + data + ", " + "hasMore=" + hasMore + "}";
     }
 }

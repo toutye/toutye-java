@@ -37,7 +37,7 @@ public final class ConversationOpenedData {
     }
 
     /**
-     * The team member who reopened it.
+     * The team member who reopened it; null when the person wrote first.
      *
      * @return the by
      */
