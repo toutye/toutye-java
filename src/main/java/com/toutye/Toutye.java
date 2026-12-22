@@ -10,7 +10,7 @@ import java.util.function.Function;
  * The Toutye API client. Create one and share it; it is safe to use from many threads.
  *
  * <pre>{@code
- * Toutye client = Toutye.builder().apiKey("tk_live_...").build();
+ * Toutye client = Toutye.builder().apiKey("tt_live_...").build();
  * Message m = client.messages().send(MessageSendParams.builder()
  *     .to("+2250700000000").type("text").text(TextContent.of("Hello")).build());
  * }</pre>
@@ -273,7 +273,7 @@ public final class Toutye {
         }
 
         /**
-         * The API address; default https://api.toutye.com. Staging is https://api.staging.toutye.com.
+         * The API address; default https://api.toutye.com.
          *
          * @param baseUrl the address
          * @return this builder

@@ -50,13 +50,13 @@ class ClientTest {
 
     @Test
     void keyFromEnvironmentAndDefaults() {
-        Toutye c = Toutye.builder().env(k -> "TOUTYE_API_KEY".equals(k) ? "tk_env" : null).httpTransport(t).build();
+        Toutye c = Toutye.builder().env(k -> "TOUTYE_API_KEY".equals(k) ? "tt_env" : null).httpTransport(t).build();
         assertEquals("https://api.toutye.com", c.getBaseUrl());
         assertEquals(Duration.ofSeconds(30), c.getTimeout());
         assertEquals(2, c.getMaxRetries());
         t.reply(200, "{\"id\":\"acc_1\",\"keyMode\":\"test\",\"createdAt\":\"2026-01-01T00:00:00Z\"}");
         c.account().get();
-        assertEquals("Bearer tk_env", t.last().header("authorization"));
+        assertEquals("Bearer tt_env", t.last().header("authorization"));
     }
 
     @Test
@@ -68,7 +68,7 @@ class ClientTest {
         HttpTransport.Request r = t.last();
         assertEquals("GET", r.getMethod());
         assertEquals("https://api.example.test/v1/account", r.getUri().toString());
-        assertEquals("Bearer tk_test_123", r.header("Authorization"));
+        assertEquals("Bearer tt_test_123", r.header("Authorization"));
         assertEquals("toutye-java/1.0.0", r.header("User-Agent"));
         assertEquals("application/json", r.header("Accept"));
         assertNull(r.header("Content-Type"));

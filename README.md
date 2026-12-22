@@ -30,7 +30,7 @@ import com.toutye.model.Message;
 import com.toutye.param.MessageSendParams;
 import com.toutye.param.TextContent;
 
-Toutye client = Toutye.builder().apiKey("tk_live_...").build(); // or Toutye.fromEnv(): reads TOUTYE_API_KEY
+Toutye client = Toutye.builder().apiKey("tt_live_...").build(); // or Toutye.fromEnv(): reads TOUTYE_API_KEY
 
 Message m = client.messages().send(MessageSendParams.builder()
     .to("+2250700000000")
@@ -73,18 +73,24 @@ Pass the raw request body, exactly as received, the headers and the endpoint's s
 ```java
 import com.toutye.SignatureException;
 import com.toutye.Webhook;
+import com.toutye.event.EndpointVerificationEvent;
 import com.toutye.event.MessageDeliveredEvent;
 import com.toutye.event.WebhookEvent;
 
 try {
     WebhookEvent event = Webhook.verify(rawBody, headers, secret);
-    if (event instanceof MessageDeliveredEvent) {
+    if (event instanceof EndpointVerificationEvent) {
+        String challenge = ((EndpointVerificationEvent) event).getData().getChallenge();
+        // answer 200 with the challenge as the body
+    } else if (event instanceof MessageDeliveredEvent) {
         String id = ((MessageDeliveredEvent) event).getData().getMessageId();
     }
 } catch (SignatureException e) {
     // answer 400
 }
 ```
+
+When you add the address or press Verify, Toutye posts `endpoint.verification`: answer 200 with its `challenge`, as above, or the address stays unverified and gets no events.
 
 Each event type has its own class in `com.toutye.event`; a type this library does not know arrives as `UnknownEvent`. A delivery tried again keeps its `id`. `Webhook.verify(body, timestampHeader, signatureHeader, secret)` takes the two header values directly, and `WebhookOptions` sets the tolerance (default five minutes).
 
@@ -118,8 +124,7 @@ try {
 
 ```java
 Toutye client = Toutye.builder()
-    .apiKey("tk_test_...")
-    .baseUrl("https://api.staging.toutye.com") // default https://api.toutye.com
+    .apiKey("tt_test_...")
     .timeout(Duration.ofSeconds(10))            // per attempt, default 30 s
     .maxRetries(3)                              // default 2
     .build();
@@ -136,7 +141,7 @@ Supply your own `HttpTransport` with `httpTransport(...)` to use a proxy or a te
 ```sh
 mvn -q package -DskipTests
 mvn -q dependency:build-classpath -Dmdep.includeScope=runtime -Dmdep.outputFile=target/classpath.txt
-export TOUTYE_API_KEY=... TOUTYE_TO=+2250700000000 TOUTYE_BASE_URL=https://api.staging.toutye.com
+export TOUTYE_API_KEY=... TOUTYE_TO=+2250700000000
 java -cp "target/toutye-java-1.0.0.jar:$(cat target/classpath.txt)" examples/send/Send.java
 java -cp "target/toutye-java-1.0.0.jar:$(cat target/classpath.txt)" examples/check/Check.java
 ```

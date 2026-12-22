@@ -54,7 +54,7 @@ final class FakeTransport implements HttpTransport {
 
     /** A client on this transport that records its waits instead of sleeping. */
     Toutye client(List<Duration> waits) {
-        return Toutye.builder().apiKey("tk_test_123").baseUrl("https://api.example.test/").httpTransport(this)
+        return Toutye.builder().apiKey("tt_test_123").baseUrl("https://api.example.test/").httpTransport(this)
             .sleeper(waits::add).random(() -> 1.0).env(k -> null).build();
     }
 }
