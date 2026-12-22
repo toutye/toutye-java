@@ -10,6 +10,7 @@ import com.toutye.model.MessageList;
 import com.toutye.param.ContactListParams;
 import com.toutye.param.EventListParams;
 import com.toutye.param.MessageListParams;
+import com.toutye.param.TemplateListParams;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -69,6 +70,19 @@ class PagingTest {
         assertEquals(2, t.requests.size());
         assertEquals("https://api.example.test/v1/messages?limit=500&before=2026-12-09T10%3A00%3A02Z&beforeId=m2",
             t.requests.get(1).getUri().toString());
+    }
+
+    @Test
+    void templatesAndCampaignsArePagedAndNumbersAreOneCall() {
+        String a = "{\"id\":\"a\",\"createdAt\":\"2026-12-09T10:00:00Z\"}";
+        t.reply(200, page(true, a)).reply(200, page(false, a.replace("\"a\"", "\"b\""))).reply(200, page(true, a)).reply(200, page(false, a.replace("\"a\"", "\"b\"")))
+            .reply(200, "{\"data\":[{\"id\":\"n1\"},{\"id\":\"n2\"}]}");
+        assertEquals(2, client.templates().listAutoPaging(TemplateListParams.builder().status("approved").build()).stream().count());
+        assertEquals(2, client.campaigns().listAutoPaging().stream().count());
+        assertEquals(2, client.numbers().listAutoPaging().stream().count());
+        assertEquals("https://api.example.test/v1/templates?status=approved&before=2026-12-09T10%3A00%3A00Z&beforeId=a", t.requests.get(1).getUri().toString());
+        assertEquals("https://api.example.test/v1/campaigns?before=2026-12-09T10%3A00%3A00Z&beforeId=a", t.requests.get(3).getUri().toString());
+        assertEquals(5, t.requests.size());
     }
 
     @Test

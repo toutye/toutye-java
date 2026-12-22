@@ -46,6 +46,8 @@ public final class MessageSendParams {
     private final TemplateContent template;
     @JsonProperty("scheduledAt")
     private final Instant scheduledAt;
+    @JsonProperty("consent")
+    private final MarketingConsent consent;
     @JsonProperty("clientRef")
     private final String clientRef;
     @JsonProperty("idempotencyKey")
@@ -68,6 +70,7 @@ public final class MessageSendParams {
         this.reaction = b.reaction;
         this.template = b.template;
         this.scheduledAt = b.scheduledAt;
+        this.consent = b.consent;
         this.clientRef = b.clientRef;
         this.idempotencyKey = b.idempotencyKey;
     }
@@ -104,6 +107,7 @@ public final class MessageSendParams {
             .reaction(reaction)
             .template(template)
             .scheduledAt(scheduledAt)
+            .consent(consent)
             .clientRef(clientRef)
             .idempotencyKey(idempotencyKey);
     }
@@ -253,6 +257,15 @@ public final class MessageSendParams {
     }
 
     /**
+     * States that this person agreed to marketing. Not with a test key.
+     *
+     * @return the consent, or null when unset
+     */
+    public MarketingConsent getConsent() {
+        return consent;
+    }
+
+    /**
      * Your own reference, given back on the message.
      *
      * @return the clientRef, or null when unset
@@ -272,7 +285,7 @@ public final class MessageSendParams {
 
     @Override
     public String toString() {
-        return "MessageSendParams{" + "from=" + from + ", " + "to=" + to + ", " + "conversationId=" + conversationId + ", " + "type=" + type + ", " + "text=" + text + ", " + "image=" + image + ", " + "video=" + video + ", " + "audio=" + audio + ", " + "document=" + document + ", " + "sticker=" + sticker + ", " + "location=" + location + ", " + "contacts=" + contacts + ", " + "interactive=" + interactive + ", " + "reaction=" + reaction + ", " + "template=" + template + ", " + "scheduledAt=" + scheduledAt + ", " + "clientRef=" + clientRef + ", " + "idempotencyKey=" + idempotencyKey + "}";
+        return "MessageSendParams{" + "from=" + from + ", " + "to=" + to + ", " + "conversationId=" + conversationId + ", " + "type=" + type + ", " + "text=" + text + ", " + "image=" + image + ", " + "video=" + video + ", " + "audio=" + audio + ", " + "document=" + document + ", " + "sticker=" + sticker + ", " + "location=" + location + ", " + "contacts=" + contacts + ", " + "interactive=" + interactive + ", " + "reaction=" + reaction + ", " + "template=" + template + ", " + "scheduledAt=" + scheduledAt + ", " + "consent=" + consent + ", " + "clientRef=" + clientRef + ", " + "idempotencyKey=" + idempotencyKey + "}";
     }
 
     /**
@@ -295,6 +308,7 @@ public final class MessageSendParams {
         private ReactionContent reaction;
         private TemplateContent template;
         private Instant scheduledAt;
+        private MarketingConsent consent;
         private String clientRef;
         private String idempotencyKey;
 
@@ -474,6 +488,17 @@ public final class MessageSendParams {
          */
         public Builder scheduledAt(Instant scheduledAt) {
             this.scheduledAt = scheduledAt;
+            return this;
+        }
+
+        /**
+         * States that this person agreed to marketing. Not with a test key.
+         *
+         * @param consent the value, or null to unset
+         * @return this builder
+         */
+        public Builder consent(MarketingConsent consent) {
+            this.consent = consent;
             return this;
         }
 

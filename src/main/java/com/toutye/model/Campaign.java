@@ -24,6 +24,8 @@ public final class Campaign {
     private CampaignAudience audience;
     @JsonProperty("status")
     private String status;
+    @JsonProperty("stopReason")
+    private String stopReason;
     @JsonProperty("scheduledAt")
     private Instant scheduledAt;
     @JsonProperty("ratePerMinute")
@@ -97,6 +99,15 @@ public final class Campaign {
     }
 
     /**
+     * Why it paused by itself, like wallet_empty; null when it did not.
+     *
+     * @return the stopReason
+     */
+    public String getStopReason() {
+        return stopReason;
+    }
+
+    /**
      * When it starts, when scheduled.
      *
      * @return the scheduledAt
@@ -115,7 +126,8 @@ public final class Campaign {
     }
 
     /**
-     * Counts by state: queued, sent, delivered, read, replied, failed, ...
+     * Counts of people: waiting, sent, delivered, read, replied, failed, ... A list gives them as they were
+     * when the sending ended; the campaign itself, as they are now.
      *
      * @return the totals
      */
@@ -161,6 +173,6 @@ public final class Campaign {
 
     @Override
     public String toString() {
-        return "Campaign{" + "id=" + id + ", " + "name=" + name + ", " + "numberId=" + numberId + ", " + "versions=" + versions + ", " + "audience=" + audience + ", " + "status=" + status + ", " + "scheduledAt=" + scheduledAt + ", " + "ratePerMinute=" + ratePerMinute + ", " + "totals=" + totals + ", " + "costMicros=" + costMicros + ", " + "startedAt=" + startedAt + ", " + "endedAt=" + endedAt + ", " + "createdAt=" + createdAt + "}";
+        return "Campaign{" + "id=" + id + ", " + "name=" + name + ", " + "numberId=" + numberId + ", " + "versions=" + versions + ", " + "audience=" + audience + ", " + "status=" + status + ", " + "stopReason=" + stopReason + ", " + "scheduledAt=" + scheduledAt + ", " + "ratePerMinute=" + ratePerMinute + ", " + "totals=" + totals + ", " + "costMicros=" + costMicros + ", " + "startedAt=" + startedAt + ", " + "endedAt=" + endedAt + ", " + "createdAt=" + createdAt + "}";
     }
 }

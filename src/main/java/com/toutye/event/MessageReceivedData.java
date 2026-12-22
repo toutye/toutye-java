@@ -15,8 +15,16 @@ public final class MessageReceivedData {
     private String messageId;
     @JsonProperty("conversationId")
     private String conversationId;
+    @JsonProperty("numberId")
+    private String numberId;
     @JsonProperty("from")
     private String from;
+    @JsonProperty("name")
+    private String name;
+    @JsonProperty("userId")
+    private String userId;
+    @JsonProperty("username")
+    private String username;
     @JsonProperty("type")
     private String type;
     @JsonProperty("content")
@@ -46,12 +54,48 @@ public final class MessageReceivedData {
     }
 
     /**
-     * The person's phone.
+     * The number of yours the person wrote to.
+     *
+     * @return the numberId
+     */
+    public String getNumberId() {
+        return numberId;
+    }
+
+    /**
+     * The person's phone; null when WhatsApp shares none.
      *
      * @return the from
      */
     public String getFrom() {
         return from;
+    }
+
+    /**
+     * The person's name, when known.
+     *
+     * @return the name
+     */
+    public String getName() {
+        return name;
+    }
+
+    /**
+     * WhatsApp's id of this person for your business.
+     *
+     * @return the userId
+     */
+    public String getUserId() {
+        return userId;
+    }
+
+    /**
+     * Their WhatsApp username, when they have one.
+     *
+     * @return the username
+     */
+    public String getUsername() {
+        return username;
     }
 
     /**
@@ -83,6 +127,6 @@ public final class MessageReceivedData {
 
     @Override
     public String toString() {
-        return "MessageReceivedData{" + "messageId=" + messageId + ", " + "conversationId=" + conversationId + ", " + "from=" + from + ", " + "type=" + type + ", " + "content=" + content + ", " + "at=" + at + "}";
+        return "MessageReceivedData{" + "messageId=" + messageId + ", " + "conversationId=" + conversationId + ", " + "numberId=" + numberId + ", " + "from=" + from + ", " + "name=" + name + ", " + "userId=" + userId + ", " + "username=" + username + ", " + "type=" + type + ", " + "content=" + content + ", " + "at=" + at + "}";
     }
 }

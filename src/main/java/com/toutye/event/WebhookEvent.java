@@ -16,14 +16,17 @@ public abstract class WebhookEvent {
     private String type;
     @JsonProperty("created")
     private Instant created;
+    @JsonProperty("livemode")
+    private boolean livemode;
 
     WebhookEvent() {
     }
 
-    WebhookEvent(String id, String type, Instant created) {
+    WebhookEvent(String id, String type, Instant created, boolean livemode) {
         this.id = id;
         this.type = type;
         this.created = created;
+        this.livemode = livemode;
     }
 
     /**
@@ -53,7 +56,16 @@ public abstract class WebhookEvent {
         return created;
     }
 
+    /**
+     * false for an event of the free trial or a test; true for a real one.
+     *
+     * @return the livemode
+     */
+    public boolean isLivemode() {
+        return livemode;
+    }
+
     String fieldsString() {
-        return "id=" + id + ", type=" + type + ", created=" + created;
+        return "id=" + id + ", type=" + type + ", created=" + created + ", livemode=" + livemode;
     }
 }

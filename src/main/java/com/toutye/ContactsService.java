@@ -30,14 +30,14 @@ public final class ContactsService {
     }
 
     /**
-     * Creates a contact. With request options (an idempotency key makes it safe to retry).
+     * Creates a contact. The API reads no idempotency key here, so the call is not retried.
      *
      * @param params the params
      * @param options the options, or null
      * @return the answer
      */
     public Contact create(ContactCreateParams params, RequestOptions options) {
-        return r.json("POST", "/v1/contacts", null, params, Contact.class, Paging.key(options));
+        return r.json("POST", "/v1/contacts", null, params, Contact.class, null);
     }
 
     /**
@@ -95,7 +95,7 @@ public final class ContactsService {
     }
 
     /**
-     * Changes a contact; unset fields stay as they are.
+     * Changes a contact; what is unset stays as it is.
      *
      * @param id the id
      * @param params the params
@@ -106,7 +106,7 @@ public final class ContactsService {
     }
 
     /**
-     * Asks for a contact and its data to be erased.
+     * Asks to erase a person's data. It is done within minutes: the event contact.erased says when.
      *
      * @param id the id
      * @return the answer
@@ -127,7 +127,7 @@ public final class ContactsService {
     }
 
     /**
-     * Records a contact's consent or opt-out. With request options (an idempotency key makes it safe to retry).
+     * Records a contact's consent or opt-out. The API reads no idempotency key here, so the call is not retried.
      *
      * @param id the id
      * @param params the params
@@ -135,6 +135,6 @@ public final class ContactsService {
      * @return the answer
      */
     public Contact setConsent(String id, ContactConsentParams params, RequestOptions options) {
-        return r.json("POST", "/v1/contacts/" + Requester.id(id) + "/consent", null, params, Contact.class, Paging.key(options));
+        return r.json("POST", "/v1/contacts/" + Requester.id(id) + "/consent", null, params, Contact.class, null);
     }
 }

@@ -6,20 +6,28 @@ Java 11 or newer. Dependencies: Jackson only.
 
 ## Install
 
-Maven:
+The library is not on Maven Central yet. Build it from its source, which puts it in your local Maven repository:
+
+```sh
+git clone https://github.com/toutye/toutye-java
+cd toutye-java
+mvn install -DskipTests
+```
+
+Then, with Maven:
 
 ```xml
 <dependency>
   <groupId>com.toutye</groupId>
   <artifactId>toutye-java</artifactId>
-  <version>1.0.0</version>
+  <version>1.1.0</version>
 </dependency>
 ```
 
-Gradle:
+Or Gradle, with `mavenLocal()` in its `repositories`:
 
 ```groovy
-implementation "com.toutye:toutye-java:1.0.0"
+implementation "com.toutye:toutye-java:1.1.0"
 ```
 
 ## Send a text
@@ -66,6 +74,8 @@ for (Message m : client.messages().listAutoPaging(MessageListParams.builder().st
 client.contacts().listAutoPaging().stream().limit(100).forEach(c -> System.out.println(c.getPhone()));
 ```
 
+Numbers and webhook endpoints are not paged: their `listAutoPaging` makes one call. A conversation from `conversations().get` holds its latest messages; when `hasMore()` is true, ask for the older ones with `messages().list` and `conversationId`, `before` and `beforeId`, from the first message you have.
+
 ## Verify a webhook
 
 Pass the raw request body, exactly as received, the headers and the endpoint's signing secret.
@@ -92,7 +102,7 @@ try {
 
 When you add the address or press Verify, Toutye posts `endpoint.verification`: answer 200 with its `challenge`, as above, or the address stays unverified and gets no events.
 
-Each event type has its own class in `com.toutye.event`; a type this library does not know arrives as `UnknownEvent`. A delivery tried again keeps its `id`. `Webhook.verify(body, timestampHeader, signatureHeader, secret)` takes the two header values directly, and `WebhookOptions` sets the tolerance (default five minutes).
+Each event type has its own class in `com.toutye.event`; a type this library does not know arrives as `UnknownEvent`. A delivery tried again keeps its `id`: skip ids you have seen. On `ContactErasedEvent`, erase your own copy of that person too. `Webhook.verify(body, timestampHeader, signatureHeader, secret)` takes the two header values directly, and `WebhookOptions` sets the tolerance (default five minutes).
 
 ## Errors
 
@@ -130,7 +140,7 @@ Toutye client = Toutye.builder()
     .build();
 ```
 
-Retries cover 429, 5xx and connection failures, for GET, DELETE and any POST that carries an Idempotency-Key. `messages().send` always sends one (your `RequestOptions` key, else the body's `idempotencyKey`, else a new one), so a send is never doubled. Give a key to other POSTs with `RequestOptions.idempotencyKey("...")`. PATCH is never retried. A `Retry-After` answer is honoured, up to 60 seconds.
+Retries cover 429, 5xx and connection failures, for GET, DELETE, `messages().send` and `messages().sendBatch`. Other POSTs and PATCH are never retried. A send always carries an Idempotency-Key (your `RequestOptions.idempotencyKey("...")`, else the message's `idempotencyKey`, else a new one), so a retry never sends twice. A batch's key covers each message by its place in the list; a message may also carry its own. A `Retry-After` answer is honoured, up to 60 seconds.
 
 Supply your own `HttpTransport` with `httpTransport(...)` to use a proxy or a test double.
 
@@ -142,8 +152,8 @@ Supply your own `HttpTransport` with `httpTransport(...)` to use a proxy or a te
 mvn -q package -DskipTests
 mvn -q dependency:build-classpath -Dmdep.includeScope=runtime -Dmdep.outputFile=target/classpath.txt
 export TOUTYE_API_KEY=... TOUTYE_TO=+2250700000000
-java -cp "target/toutye-java-1.0.0.jar:$(cat target/classpath.txt)" examples/send/Send.java
-java -cp "target/toutye-java-1.0.0.jar:$(cat target/classpath.txt)" examples/check/Check.java
+java -cp "target/toutye-java-1.1.0.jar:$(cat target/classpath.txt)" examples/send/Send.java
+java -cp "target/toutye-java-1.1.0.jar:$(cat target/classpath.txt)" examples/check/Check.java
 ```
 
 ## Licence

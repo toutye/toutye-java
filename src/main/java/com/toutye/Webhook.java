@@ -166,7 +166,7 @@ public final class Webhook {
                 : Json.MAPPER.convertValue(data, new TypeReference<Map<String, Object>>() { });
             JsonNode created = node.get("created");
             Instant at = created == null || created.isNull() ? null : Json.MAPPER.treeToValue(created, Instant.class);
-            return new UnknownEvent(node.path("id").asText(null), type, at, map);
+            return new UnknownEvent(node.path("id").asText(null), type, at, node.path("livemode").asBoolean(), map);
         } catch (IOException | IllegalArgumentException e) {
             throw invalid("The event could not be read: " + e.getMessage(), e);
         }

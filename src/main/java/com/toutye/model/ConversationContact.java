@@ -10,6 +10,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public final class ConversationContact {
     @JsonProperty("phone")
     private String phone;
+    @JsonProperty("username")
+    private String username;
     @JsonProperty("name")
     private String name;
 
@@ -17,12 +19,21 @@ public final class ConversationContact {
     }
 
     /**
-     * The phone.
+     * The phone; null when they share no phone, or were erased.
      *
      * @return the phone
      */
     public String getPhone() {
         return phone;
+    }
+
+    /**
+     * Their WhatsApp username, without @; null when they have none.
+     *
+     * @return the username
+     */
+    public String getUsername() {
+        return username;
     }
 
     /**
@@ -36,6 +47,6 @@ public final class ConversationContact {
 
     @Override
     public String toString() {
-        return "ConversationContact{" + "phone=" + phone + ", " + "name=" + name + "}";
+        return "ConversationContact{" + "phone=" + phone + ", " + "username=" + username + ", " + "name=" + name + "}";
     }
 }

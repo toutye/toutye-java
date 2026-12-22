@@ -6,8 +6,6 @@ import com.toutye.model.MessageList;
 import com.toutye.param.MessageListParams;
 import com.toutye.param.MessageSendBatchParams;
 import com.toutye.param.MessageSendParams;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -45,13 +43,15 @@ public final class MessagesService {
         String key = options != null && options.getIdempotencyKey() != null ? options.getIdempotencyKey()
             : params.getIdempotencyKey() != null ? params.getIdempotencyKey()
             : UUID.randomUUID().toString();
-        return r.json("POST", "/v1/messages", null, params, Message.class, key);
+        // The API reads the body's key first: it must be the one chosen here.
+        MessageSendParams body = params.getIdempotencyKey() == null ? params : params.toBuilder().idempotencyKey(key).build();
+        return r.json("POST", "/v1/messages", null, body, Message.class, key);
     }
 
     /**
-     * Sends many messages in one request, with an Idempotency-Key header (a new one unless given in
-     * the options). Each message without an idempotencyKey also gets a new one, so the batch is
-     * safe to retry.
+     * Sends many messages in one request, with an Idempotency-Key (a new one unless given in the
+     * options). It covers each message by its place in the list, so the same list with the same key
+     * sends once. A message with its own idempotencyKey keeps it.
      *
      * @param params the messages
      * @return what was accepted and refused
@@ -69,16 +69,8 @@ public final class MessagesService {
      */
     public BatchAnswer sendBatch(MessageSendBatchParams params, RequestOptions options) {
         Objects.requireNonNull(params, "params");
-        List<MessageSendParams> keyed = new ArrayList<>();
-        if (params.getMessages() != null) {
-            for (MessageSendParams m : params.getMessages()) {
-                keyed.add(m == null || m.getIdempotencyKey() != null ? m
-                    : m.toBuilder().idempotencyKey(UUID.randomUUID().toString()).build());
-            }
-        }
-        MessageSendBatchParams body = params.getMessages() == null ? params : params.toBuilder().messages(keyed).build();
         String key = options != null && options.getIdempotencyKey() != null ? options.getIdempotencyKey() : UUID.randomUUID().toString();
-        return r.json("POST", "/v1/messages/batch", null, body, BatchAnswer.class, key);
+        return r.json("POST", "/v1/messages/batch", null, params, BatchAnswer.class, key);
     }
 
     /**
@@ -146,14 +138,14 @@ public final class MessagesService {
     }
 
     /**
-     * Cancels a scheduled or queued message, with request options.
+     * Cancels a scheduled or queued message. The API reads no idempotency key here, so the call is not retried.
      *
      * @param id the message id
      * @param options the options, or null
      * @return the message
      */
     public Message cancel(String id, RequestOptions options) {
-        return r.json("POST", "/v1/messages/" + Requester.id(id) + "/cancel", null, null, Message.class, Paging.key(options));
+        return r.json("POST", "/v1/messages/" + Requester.id(id) + "/cancel", null, null, Message.class, null);
     }
 
     /**

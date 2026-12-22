@@ -17,6 +17,10 @@ public final class MessageFailedData {
     private String to;
     @JsonProperty("campaignId")
     private String campaignId;
+    @JsonProperty("numberId")
+    private String numberId;
+    @JsonProperty("clientRef")
+    private String clientRef;
     @JsonProperty("at")
     private Instant at;
     @JsonProperty("error")
@@ -62,6 +66,24 @@ public final class MessageFailedData {
     }
 
     /**
+     * The number of yours that sent it.
+     *
+     * @return the numberId
+     */
+    public String getNumberId() {
+        return numberId;
+    }
+
+    /**
+     * Your own reference, as you gave it with the message.
+     *
+     * @return the clientRef
+     */
+    public String getClientRef() {
+        return clientRef;
+    }
+
+    /**
      * When it happened (ISO 8601).
      *
      * @return the at
@@ -81,6 +103,6 @@ public final class MessageFailedData {
 
     @Override
     public String toString() {
-        return "MessageFailedData{" + "messageId=" + messageId + ", " + "conversationId=" + conversationId + ", " + "to=" + to + ", " + "campaignId=" + campaignId + ", " + "at=" + at + ", " + "error=" + error + "}";
+        return "MessageFailedData{" + "messageId=" + messageId + ", " + "conversationId=" + conversationId + ", " + "to=" + to + ", " + "campaignId=" + campaignId + ", " + "numberId=" + numberId + ", " + "clientRef=" + clientRef + ", " + "at=" + at + ", " + "error=" + error + "}";
     }
 }

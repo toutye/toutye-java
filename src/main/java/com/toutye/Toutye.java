@@ -17,7 +17,7 @@ import java.util.function.Function;
  */
 public final class Toutye {
     /** This library's version. */
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "1.1.0";
     /** The production API address. */
     public static final String DEFAULT_BASE_URL = "https://api.toutye.com";
     /** The default time allowed for each attempt. */

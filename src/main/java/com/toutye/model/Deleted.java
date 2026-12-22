@@ -12,6 +12,8 @@ public final class Deleted {
     private String id;
     @JsonProperty("deleted")
     private boolean deleted;
+    @JsonProperty("eventsNotSent")
+    private int eventsNotSent;
 
     private Deleted() {
     }
@@ -34,8 +36,17 @@ public final class Deleted {
         return deleted;
     }
 
+    /**
+     * For a webhook endpoint: the waiting events it will not get. 0 for anything else.
+     *
+     * @return the eventsNotSent
+     */
+    public int getEventsNotSent() {
+        return eventsNotSent;
+    }
+
     @Override
     public String toString() {
-        return "Deleted{" + "id=" + id + ", " + "deleted=" + deleted + "}";
+        return "Deleted{" + "id=" + id + ", " + "deleted=" + deleted + ", " + "eventsNotSent=" + eventsNotSent + "}";
     }
 }

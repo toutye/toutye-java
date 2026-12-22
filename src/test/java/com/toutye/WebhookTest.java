@@ -146,12 +146,16 @@ class WebhookTest {
 
     @Test
     void everyKnownTypeParses() {
-        assertEquals(17, EventTypes.all().size());
+        assertEquals(19, EventTypes.all().size());
         byte[] body = ("{\"id\":\"ev_f\",\"type\":\"message.failed\",\"created\":\"2026-12-09T10:00:00Z\",\"data\":{\"messageId\":\"m\","
             + "\"at\":\"2026-12-09T10:00:00Z\",\"error\":{\"code\":\"131026\",\"message\":\"Undeliverable\"}}}").getBytes(StandardCharsets.UTF_8);
         MessageFailedEvent f = assertInstanceOf(MessageFailedEvent.class,
             Webhook.verify(body, headers(NOW, "v1=" + Webhook.sign(SECRET, NOW, body)), SECRET, AT_NOW));
         assertEquals("131026", f.getData().getError().getCode());
+        byte[] number = new String(body, StandardCharsets.UTF_8).replace("\"131026\"", "131026").replace("\"data\"", "\"livemode\":true,\"data\"").getBytes(StandardCharsets.UTF_8);
+        f = assertInstanceOf(MessageFailedEvent.class, Webhook.verify(number, headers(NOW, "v1=" + Webhook.sign(SECRET, NOW, number)), SECRET, AT_NOW));
+        assertEquals("131026", f.getData().getError().getCode());
+        assertTrue(f.isLivemode());
         for (Map.Entry<String, Class<? extends WebhookEvent>> en : EventTypes.all().entrySet()) {
             byte[] b = ("{\"id\":\"e\",\"type\":\"" + en.getKey() + "\",\"created\":\"2026-12-09T10:00:00Z\",\"data\":{}}")
                 .getBytes(StandardCharsets.UTF_8);

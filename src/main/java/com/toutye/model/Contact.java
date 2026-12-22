@@ -16,6 +16,8 @@ public final class Contact {
     private String id;
     @JsonProperty("phone")
     private String phone;
+    @JsonProperty("username")
+    private String username;
     @JsonProperty("name")
     private String name;
     @JsonProperty("email")
@@ -36,6 +38,8 @@ public final class Contact {
     private boolean restricted;
     @JsonProperty("lastSeenAt")
     private Instant lastSeenAt;
+    @JsonProperty("erasedAt")
+    private Instant erasedAt;
     @JsonProperty("createdAt")
     private Instant createdAt;
     @JsonProperty("updatedAt")
@@ -54,12 +58,21 @@ public final class Contact {
     }
 
     /**
-     * International form, like +2250700000000.
+     * International form, like +2250700000000; null when they share no phone, or were erased.
      *
      * @return the phone
      */
     public String getPhone() {
         return phone;
+    }
+
+    /**
+     * Their WhatsApp username, without @; null when they have none.
+     *
+     * @return the username
+     */
+    public String getUsername() {
+        return username;
     }
 
     /**
@@ -153,6 +166,15 @@ public final class Contact {
     }
 
     /**
+     * When this person's data was erased, on their request; null for everyone else.
+     *
+     * @return the erasedAt
+     */
+    public Instant getErasedAt() {
+        return erasedAt;
+    }
+
+    /**
      * When the contact was created.
      *
      * @return the createdAt
@@ -172,6 +194,6 @@ public final class Contact {
 
     @Override
     public String toString() {
-        return "Contact{" + "id=" + id + ", " + "phone=" + phone + ", " + "name=" + name + ", " + "email=" + email + ", " + "language=" + language + ", " + "country=" + country + ", " + "fields=" + fields + ", " + "tags=" + tags + ", " + "consent=" + consent + ", " + "optedOut=" + optedOut + ", " + "restricted=" + restricted + ", " + "lastSeenAt=" + lastSeenAt + ", " + "createdAt=" + createdAt + ", " + "updatedAt=" + updatedAt + "}";
+        return "Contact{" + "id=" + id + ", " + "phone=" + phone + ", " + "username=" + username + ", " + "name=" + name + ", " + "email=" + email + ", " + "language=" + language + ", " + "country=" + country + ", " + "fields=" + fields + ", " + "tags=" + tags + ", " + "consent=" + consent + ", " + "optedOut=" + optedOut + ", " + "restricted=" + restricted + ", " + "lastSeenAt=" + lastSeenAt + ", " + "erasedAt=" + erasedAt + ", " + "createdAt=" + createdAt + ", " + "updatedAt=" + updatedAt + "}";
     }
 }

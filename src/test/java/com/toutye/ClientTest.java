@@ -9,14 +9,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.toutye.model.Account;
 import com.toutye.model.BatchAnswer;
+import com.toutye.model.Contact;
 import com.toutye.model.ConversationWithMessages;
 import com.toutye.model.File;
 import com.toutye.model.Message;
 import com.toutye.model.PriceQuote;
 import com.toutye.model.WebhookEndpointCreated;
+import com.toutye.param.ContactListParams;
 import com.toutye.param.ContactUpdateParams;
 import com.toutye.param.ConversationGetParams;
 import com.toutye.param.FileUploadParams;
+import com.toutye.param.MarketingConsent;
 import com.toutye.param.MessageListParams;
 import com.toutye.param.MessageSendParams;
 import com.toutye.param.PriceQuoteParams;
@@ -28,7 +31,9 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class ClientTest {
@@ -69,7 +74,7 @@ class ClientTest {
         assertEquals("GET", r.getMethod());
         assertEquals("https://api.example.test/v1/account", r.getUri().toString());
         assertEquals("Bearer tt_test_123", r.header("Authorization"));
-        assertEquals("toutye-java/1.0.0", r.header("User-Agent"));
+        assertEquals("toutye-java/" + Toutye.VERSION, r.header("User-Agent"));
         assertEquals("application/json", r.header("Accept"));
         assertNull(r.header("Content-Type"));
         assertNull(r.getBody());
@@ -103,6 +108,31 @@ class ClientTest {
         assertEquals("body-key", t.last().header("Idempotency-Key"));
         client.messages().send(p.toBuilder().idempotencyKey("body-key").build(), RequestOptions.idempotencyKey("opt-key"));
         assertEquals("opt-key", t.last().header("Idempotency-Key"));
+        assertTrue(t.lastBody().contains("\"idempotencyKey\":\"opt-key\""), t.lastBody());
+    }
+
+    @Test
+    void newCallsAndFields() {
+        t.reply(200, "{\"id\":\"k\",\"status\":\"cancelled\",\"stopReason\":null}");
+        assertEquals("cancelled", client.campaigns().cancel("k").getStatus());
+        assertEquals("POST https://api.example.test/v1/campaigns/k/cancel", t.last().getMethod() + " " + t.last().getUri());
+        t.reply(200, "{\"data\":[{\"id\":\"c\",\"phone\":null,\"username\":\"awa\",\"erasedAt\":\"2026-12-09T10:00:00Z\"}],\"hasMore\":false}");
+        Contact c = client.contacts().list(ContactListParams.builder().erased(true).build()).getData().get(0);
+        assertEquals("https://api.example.test/v1/contacts?erased=true", t.last().getUri().toString());
+        assertNull(c.getPhone());
+        assertEquals(Instant.parse("2026-12-09T10:00:00Z"), c.getErasedAt());
+        t.reply(200, "{\"id\":\"w\",\"deleted\":true,\"eventsNotSent\":3}");
+        assertEquals(3, client.webhookEndpoints().delete("w").getEventsNotSent());
+        Map<String, String> fields = new LinkedHashMap<>();
+        fields.put("city", "Man");
+        fields.put("shoe", null);
+        t.reply(200, "{\"id\":\"c\"}");
+        client.contacts().update("c", ContactUpdateParams.builder().fields(fields).build());
+        assertEquals("{\"fields\":{\"city\":\"Man\",\"shoe\":null}}", t.lastBody());
+        t.reply(202, MESSAGE);
+        client.messages().send(MessageSendParams.builder().type("text")
+            .consent(MarketingConsent.builder().note("at the counter").at(Instant.parse("2026-12-01T08:00:00Z")).build()).build());
+        assertEquals("{\"type\":\"text\",\"consent\":{\"note\":\"at the counter\",\"at\":\"2026-12-01T08:00:00Z\"}}", t.lastBody());
     }
 
     @Test
@@ -151,6 +181,9 @@ class ClientTest {
         t.reply(201, "{\"id\":\"file_2\",\"name\":\"x\",\"mime\":\"application/octet-stream\",\"size\":0,\"scan\":\"clean\"}");
         client.files().upload(FileUploadParams.builder().name("x").build());
         assertEquals("application/octet-stream", t.last().header("Content-Type"));
+        t.reply(201, "{\"id\":\"file_3\"}");
+        client.files().upload(FileUploadParams.builder().name("photo.JPG").build());
+        assertEquals("image/jpeg", t.last().header("Content-Type"));
     }
 
     @Test

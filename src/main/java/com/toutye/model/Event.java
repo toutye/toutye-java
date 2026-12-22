@@ -17,6 +17,8 @@ public final class Event {
     private String type;
     @JsonProperty("created")
     private Instant created;
+    @JsonProperty("livemode")
+    private boolean livemode;
     @JsonProperty("data")
     private Map<String, Object> data;
 
@@ -51,6 +53,15 @@ public final class Event {
     }
 
     /**
+     * false for an event of the free trial or a test; true for a real one.
+     *
+     * @return the livemode
+     */
+    public boolean isLivemode() {
+        return livemode;
+    }
+
+    /**
      * What happened; its fields depend on the type (see WebhookEvent).
      *
      * @return the data
@@ -61,6 +72,6 @@ public final class Event {
 
     @Override
     public String toString() {
-        return "Event{" + "id=" + id + ", " + "type=" + type + ", " + "created=" + created + ", " + "data=" + data + "}";
+        return "Event{" + "id=" + id + ", " + "type=" + type + ", " + "created=" + created + ", " + "livemode=" + livemode + ", " + "data=" + data + "}";
     }
 }

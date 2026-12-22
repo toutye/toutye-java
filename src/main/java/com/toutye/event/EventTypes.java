@@ -21,6 +21,8 @@ public final class EventTypes {
         m.put(ConversationClosedEvent.TYPE, ConversationClosedEvent.class);
         m.put(ContactOptedOutEvent.TYPE, ContactOptedOutEvent.class);
         m.put(ContactOptedInEvent.TYPE, ContactOptedInEvent.class);
+        m.put(ContactErasedEvent.TYPE, ContactErasedEvent.class);
+        m.put(ContactBlockLiftedEvent.TYPE, ContactBlockLiftedEvent.class);
         m.put(TemplateStatusChangedEvent.TYPE, TemplateStatusChangedEvent.class);
         m.put(CampaignFinishedEvent.TYPE, CampaignFinishedEvent.class);
         m.put(NumberStatusChangedEvent.TYPE, NumberStatusChangedEvent.class);

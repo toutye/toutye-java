@@ -6,12 +6,14 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Templates, last changed first.
+ * Templates, newest first.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public final class TemplateList {
     @JsonProperty("data")
     private List<Template> data;
+    @JsonProperty("hasMore")
+    private boolean hasMore;
 
     private TemplateList() {
     }
@@ -25,8 +27,17 @@ public final class TemplateList {
         return data == null ? Collections.emptyList() : Collections.unmodifiableList(data);
     }
 
+    /**
+     * true when there is another page: ask again with before and beforeId set from the last item.
+     *
+     * @return the hasMore
+     */
+    public boolean hasMore() {
+        return hasMore;
+    }
+
     @Override
     public String toString() {
-        return "TemplateList{" + "data=" + data + "}";
+        return "TemplateList{" + "data=" + data + ", " + "hasMore=" + hasMore + "}";
     }
 }

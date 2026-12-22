@@ -3,14 +3,23 @@ package com.toutye.param;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 
 /**
  * What files.upload sends: the file's name, its content type and its bytes.
  */
 public final class FileUploadParams {
-    /** The content type sent when none is given. */
+    /** The content type sent when none is given and the name does not tell it. */
     public static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
+
+    private static final Map<String, String> TYPES = Map.ofEntries(
+        Map.entry("jpg", "image/jpeg"), Map.entry("jpeg", "image/jpeg"), Map.entry("png", "image/png"),
+        Map.entry("webp", "image/webp"), Map.entry("gif", "image/gif"), Map.entry("mp4", "video/mp4"),
+        Map.entry("3gp", "video/3gpp"), Map.entry("mp3", "audio/mpeg"), Map.entry("ogg", "audio/ogg"),
+        Map.entry("opus", "audio/ogg"), Map.entry("aac", "audio/aac"), Map.entry("amr", "audio/amr"),
+        Map.entry("m4a", "audio/mp4"), Map.entry("pdf", "application/pdf"));
 
     private final String name;
     private final String contentType;
@@ -18,8 +27,13 @@ public final class FileUploadParams {
 
     private FileUploadParams(Builder b) {
         this.name = b.name;
-        this.contentType = b.contentType == null ? DEFAULT_CONTENT_TYPE : b.contentType;
+        this.contentType = b.contentType == null ? guessType(b.name) : b.contentType;
         this.bytes = b.bytes == null ? new byte[0] : b.bytes;
+    }
+
+    private static String guessType(String name) {
+        String ext = name == null ? "" : name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        return TYPES.getOrDefault(ext, DEFAULT_CONTENT_TYPE);
     }
 
     /**
@@ -86,7 +100,7 @@ public final class FileUploadParams {
         }
 
         /**
-         * The content type; default application/octet-stream.
+         * The content type; default: a guess from the name, else application/octet-stream.
          *
          * @param contentType the content type
          * @return this builder

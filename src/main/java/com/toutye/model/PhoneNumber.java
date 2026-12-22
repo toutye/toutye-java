@@ -22,6 +22,12 @@ public final class PhoneNumber {
     private String qualityRating;
     @JsonProperty("messagingLimit")
     private String messagingLimit;
+    @JsonProperty("newPeoplePerDay")
+    private Integer newPeoplePerDay;
+    @JsonProperty("newPeopleLeft")
+    private Integer newPeopleLeft;
+    @JsonProperty("limitKnown")
+    private boolean limitKnown;
     @JsonProperty("paused")
     private boolean paused;
 
@@ -92,6 +98,33 @@ public final class PhoneNumber {
     }
 
     /**
+     * Different people you may write to first in 24 hours; null without a limit.
+     *
+     * @return the newPeoplePerDay
+     */
+    public Integer getNewPeoplePerDay() {
+        return newPeoplePerDay;
+    }
+
+    /**
+     * How many of them are left now; null without a limit.
+     *
+     * @return the newPeopleLeft
+     */
+    public Integer getNewPeopleLeft() {
+        return newPeopleLeft;
+    }
+
+    /**
+     * false while Meta has not said the limit: the lowest one counts until then.
+     *
+     * @return the limitKnown
+     */
+    public boolean isLimitKnown() {
+        return limitKnown;
+    }
+
+    /**
      * true while sending from this number is paused.
      *
      * @return the paused
@@ -102,6 +135,6 @@ public final class PhoneNumber {
 
     @Override
     public String toString() {
-        return "PhoneNumber{" + "id=" + id + ", " + "phone=" + phone + ", " + "displayName=" + displayName + ", " + "kind=" + kind + ", " + "status=" + status + ", " + "qualityRating=" + qualityRating + ", " + "messagingLimit=" + messagingLimit + ", " + "paused=" + paused + "}";
+        return "PhoneNumber{" + "id=" + id + ", " + "phone=" + phone + ", " + "displayName=" + displayName + ", " + "kind=" + kind + ", " + "status=" + status + ", " + "qualityRating=" + qualityRating + ", " + "messagingLimit=" + messagingLimit + ", " + "newPeoplePerDay=" + newPeoplePerDay + ", " + "newPeopleLeft=" + newPeopleLeft + ", " + "limitKnown=" + limitKnown + ", " + "paused=" + paused + "}";
     }
 }

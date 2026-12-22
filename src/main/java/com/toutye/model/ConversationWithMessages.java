@@ -12,6 +12,8 @@ import java.util.List;
 public final class ConversationWithMessages extends Conversation {
     @JsonProperty("messages")
     private List<Message> messages;
+    @JsonProperty("hasMore")
+    private boolean hasMore;
 
     private ConversationWithMessages() {
     }
@@ -25,8 +27,17 @@ public final class ConversationWithMessages extends Conversation {
         return messages == null ? Collections.emptyList() : Collections.unmodifiableList(messages);
     }
 
+    /**
+     * true when there are older messages: read them with messages.list, before and beforeId set from the first one here.
+     *
+     * @return the hasMore
+     */
+    public boolean hasMore() {
+        return hasMore;
+    }
+
     @Override
     public String toString() {
-        return "ConversationWithMessages{" + fieldsString() + ", " + "messages=" + messages + "}";
+        return "ConversationWithMessages{" + fieldsString() + ", " + "messages=" + messages + ", " + "hasMore=" + hasMore + "}";
     }
 }

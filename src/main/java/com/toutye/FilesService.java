@@ -26,7 +26,7 @@ public final class FilesService {
     }
 
     /**
-     * Uploads a file, with request options (an idempotency key makes it safe to retry).
+     * Uploads a file. The API reads no idempotency key here, so the call is not retried.
      *
      * @param params the file
      * @param options the options, or null
@@ -35,6 +35,6 @@ public final class FilesService {
     public File upload(FileUploadParams params, RequestOptions options) {
         Objects.requireNonNull(params, "params");
         return r.raw("POST", "/v1/files", Collections.singletonMap("name", params.getName()), params.getBytes(),
-            params.getContentType(), File.class, Paging.key(options));
+            params.getContentType(), File.class, null);
     }
 }

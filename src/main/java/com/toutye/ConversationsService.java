@@ -94,14 +94,14 @@ public final class ConversationsService {
     }
 
     /**
-     * Closes a conversation. With request options (an idempotency key makes it safe to retry).
+     * Closes a conversation. The API reads no idempotency key here, so the call is not retried.
      *
      * @param id the id
      * @param options the options, or null
      * @return the answer
      */
     public Conversation close(String id, RequestOptions options) {
-        return r.json("POST", "/v1/conversations/" + Requester.id(id) + "/close", null, null, Conversation.class, Paging.key(options));
+        return r.json("POST", "/v1/conversations/" + Requester.id(id) + "/close", null, null, Conversation.class, null);
     }
 
     /**
@@ -126,7 +126,7 @@ public final class ConversationsService {
     }
 
     /**
-     * Hands a conversation to your team. With request options (an idempotency key makes it safe to retry).
+     * Hands a conversation to your team. The API reads no idempotency key here, so the call is not retried.
      *
      * @param id the id
      * @param params the params, or null
@@ -134,6 +134,6 @@ public final class ConversationsService {
      * @return the answer
      */
     public Conversation handover(String id, ConversationHandoverParams params, RequestOptions options) {
-        return r.json("POST", "/v1/conversations/" + Requester.id(id) + "/handover", null, params == null ? ConversationHandoverParams.builder().build() : params, Conversation.class, Paging.key(options));
+        return r.json("POST", "/v1/conversations/" + Requester.id(id) + "/handover", null, params == null ? ConversationHandoverParams.builder().build() : params, Conversation.class, null);
     }
 }

@@ -17,6 +17,8 @@ public class WebhookEndpoint {
     private String accountId;
     @JsonProperty("url")
     private String url;
+    @JsonProperty("mode")
+    private String mode;
     @JsonProperty("events")
     private List<String> events;
     @JsonProperty("status")
@@ -56,6 +58,15 @@ public class WebhookEndpoint {
      */
     public String getUrl() {
         return url;
+    }
+
+    /**
+     * live: it gets the events of your real numbers. test: those of the free trial.
+     *
+     * @return the mode
+     */
+    public String getMode() {
+        return mode;
     }
 
     /**
@@ -104,7 +115,7 @@ public class WebhookEndpoint {
     }
 
     String fieldsString() {
-        return "id=" + id + ", " + "accountId=" + accountId + ", " + "url=" + url + ", " + "events=" + events + ", " + "status=" + status + ", " + "previousValidUntil=" + previousValidUntil + ", " + "failingSince=" + failingSince + ", " + "createdAt=" + createdAt;
+        return "id=" + id + ", " + "accountId=" + accountId + ", " + "url=" + url + ", " + "mode=" + mode + ", " + "events=" + events + ", " + "status=" + status + ", " + "previousValidUntil=" + previousValidUntil + ", " + "failingSince=" + failingSince + ", " + "createdAt=" + createdAt;
     }
 
     @Override

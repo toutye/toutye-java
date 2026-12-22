@@ -21,8 +21,4 @@ final class Paging {
             query.put("beforeId", beforeId);
         }
     }
-
-    static String key(RequestOptions options) {
-        return options == null ? null : options.getIdempotencyKey();
-    }
 }

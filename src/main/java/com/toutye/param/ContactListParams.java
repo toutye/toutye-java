@@ -15,6 +15,7 @@ public final class ContactListParams {
     private final String search;
     private final String tag;
     private final String phone;
+    private final Boolean erased;
 
     private ContactListParams(Builder b) {
         this.limit = b.limit;
@@ -23,6 +24,7 @@ public final class ContactListParams {
         this.search = b.search;
         this.tag = b.tag;
         this.phone = b.phone;
+        this.erased = b.erased;
     }
 
     /**
@@ -46,7 +48,8 @@ public final class ContactListParams {
             .beforeId(beforeId)
             .search(search)
             .tag(tag)
-            .phone(phone);
+            .phone(phone)
+            .erased(erased);
     }
 
     /**
@@ -104,6 +107,15 @@ public final class ContactListParams {
     }
 
     /**
+     * true: only the people whose data was erased. They are left out otherwise.
+     *
+     * @return the erased, or null when unset
+     */
+    public Boolean getErased() {
+        return erased;
+    }
+
+    /**
      * The query parameters these filters send; unset ones are left out.
      *
      * @return an ordered map of names to values
@@ -128,12 +140,15 @@ public final class ContactListParams {
         if (phone != null) {
             q.put("phone", String.valueOf(phone));
         }
+        if (erased != null) {
+            q.put("erased", String.valueOf(erased));
+        }
         return q;
     }
 
     @Override
     public String toString() {
-        return "ContactListParams{" + "limit=" + limit + ", " + "before=" + before + ", " + "beforeId=" + beforeId + ", " + "search=" + search + ", " + "tag=" + tag + ", " + "phone=" + phone + "}";
+        return "ContactListParams{" + "limit=" + limit + ", " + "before=" + before + ", " + "beforeId=" + beforeId + ", " + "search=" + search + ", " + "tag=" + tag + ", " + "phone=" + phone + ", " + "erased=" + erased + "}";
     }
 
     /**
@@ -146,6 +161,7 @@ public final class ContactListParams {
         private String search;
         private String tag;
         private String phone;
+        private Boolean erased;
 
         private Builder() {
         }
@@ -213,6 +229,17 @@ public final class ContactListParams {
          */
         public Builder phone(String phone) {
             this.phone = phone;
+            return this;
+        }
+
+        /**
+         * true: only the people whose data was erased. They are left out otherwise.
+         *
+         * @param erased the value, or null to unset
+         * @return this builder
+         */
+        public Builder erased(Boolean erased) {
+            this.erased = erased;
             return this;
         }
 

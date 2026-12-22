@@ -10,6 +10,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public final class ConversationClosedData {
     @JsonProperty("conversationId")
     private String conversationId;
+    @JsonProperty("numberId")
+    private String numberId;
     @JsonProperty("contactId")
     private String contactId;
     @JsonProperty("by")
@@ -25,6 +27,15 @@ public final class ConversationClosedData {
      */
     public String getConversationId() {
         return conversationId;
+    }
+
+    /**
+     * The number of yours.
+     *
+     * @return the numberId
+     */
+    public String getNumberId() {
+        return numberId;
     }
 
     /**
@@ -47,6 +58,6 @@ public final class ConversationClosedData {
 
     @Override
     public String toString() {
-        return "ConversationClosedData{" + "conversationId=" + conversationId + ", " + "contactId=" + contactId + ", " + "by=" + by + "}";
+        return "ConversationClosedData{" + "conversationId=" + conversationId + ", " + "numberId=" + numberId + ", " + "contactId=" + contactId + ", " + "by=" + by + "}";
     }
 }

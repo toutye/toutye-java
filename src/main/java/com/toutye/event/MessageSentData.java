@@ -17,6 +17,10 @@ public final class MessageSentData {
     private String to;
     @JsonProperty("campaignId")
     private String campaignId;
+    @JsonProperty("numberId")
+    private String numberId;
+    @JsonProperty("clientRef")
+    private String clientRef;
     @JsonProperty("at")
     private Instant at;
 
@@ -60,6 +64,24 @@ public final class MessageSentData {
     }
 
     /**
+     * The number of yours that sent it.
+     *
+     * @return the numberId
+     */
+    public String getNumberId() {
+        return numberId;
+    }
+
+    /**
+     * Your own reference, as you gave it with the message.
+     *
+     * @return the clientRef
+     */
+    public String getClientRef() {
+        return clientRef;
+    }
+
+    /**
      * When it happened (ISO 8601).
      *
      * @return the at
@@ -70,6 +92,6 @@ public final class MessageSentData {
 
     @Override
     public String toString() {
-        return "MessageSentData{" + "messageId=" + messageId + ", " + "conversationId=" + conversationId + ", " + "to=" + to + ", " + "campaignId=" + campaignId + ", " + "at=" + at + "}";
+        return "MessageSentData{" + "messageId=" + messageId + ", " + "conversationId=" + conversationId + ", " + "to=" + to + ", " + "campaignId=" + campaignId + ", " + "numberId=" + numberId + ", " + "clientRef=" + clientRef + ", " + "at=" + at + "}";
     }
 }

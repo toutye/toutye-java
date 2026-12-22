@@ -21,6 +21,7 @@ public final class ContactUpdateParams {
     @JsonProperty("language")
     private final String language;
     @JsonProperty("fields")
+    @JsonInclude(value = JsonInclude.Include.NON_NULL, content = JsonInclude.Include.ALWAYS)
     private final Map<String, String> fields;
     @JsonProperty("tags")
     private final List<String> tags;
@@ -84,7 +85,7 @@ public final class ContactUpdateParams {
     }
 
     /**
-     * Your own fields.
+     * Your own fields to change, by name; a null value removes one, and the others stay as they are.
      *
      * @return the fields, or null when unset
      */
@@ -153,7 +154,7 @@ public final class ContactUpdateParams {
         }
 
         /**
-         * Your own fields.
+         * Your own fields to change, by name; a null value removes one, and the others stay as they are.
          *
          * @param fields the value, or null to unset
          * @return this builder

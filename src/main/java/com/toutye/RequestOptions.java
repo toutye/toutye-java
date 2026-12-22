@@ -30,7 +30,8 @@ public final class RequestOptions {
     }
 
     /**
-     * The Idempotency-Key header to send. A POST that carries one may be retried.
+     * The Idempotency-Key of messages.send and messages.sendBatch: the same key sends once. The API
+     * reads it on no other call.
      *
      * @return the key, or null
      */

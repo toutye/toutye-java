@@ -27,14 +27,14 @@ public final class WebhookEndpointsService {
     }
 
     /**
-     * Adds an address that receives events. The answer carries the signing secret, shown only once. With request options (an idempotency key makes it safe to retry).
+     * Adds an address that receives events. The answer carries the signing secret, shown only once. The API reads no idempotency key here, so the call is not retried.
      *
      * @param params the params
      * @param options the options, or null
      * @return the answer
      */
     public WebhookEndpointCreated create(WebhookEndpointCreateParams params, RequestOptions options) {
-        return r.json("POST", "/v1/webhook-endpoints", null, params, WebhookEndpointCreated.class, Paging.key(options));
+        return r.json("POST", "/v1/webhook-endpoints", null, params, WebhookEndpointCreated.class, null);
     }
 
     /**
@@ -44,6 +44,16 @@ public final class WebhookEndpointsService {
      */
     public WebhookEndpointList list() {
         return r.json("GET", "/v1/webhook-endpoints", null, null, WebhookEndpointList.class, null);
+    }
+
+    /**
+     * Every endpoint. This list is not paged: one call, made as you iterate.
+     *
+     * @return the items
+     */
+    public AutoPagingIterable<WebhookEndpoint> listAutoPaging() {
+        return new AutoPagingIterable<>((before, beforeId) -> new AutoPagingIterable.Page<>(list().getData(), false),
+            null, null, WebhookEndpoint::getCreatedAt, WebhookEndpoint::getId);
     }
 
     /**
@@ -57,18 +67,18 @@ public final class WebhookEndpointsService {
     }
 
     /**
-     * Sends a verification event to an endpoint. With request options (an idempotency key makes it safe to retry).
+     * Sends a verification event to an endpoint. The API reads no idempotency key here, so the call is not retried.
      *
      * @param id the id
      * @param options the options, or null
      * @return the answer
      */
     public WebhookEndpoint verify(String id, RequestOptions options) {
-        return r.json("POST", "/v1/webhook-endpoints/" + Requester.id(id) + "/verify", null, null, WebhookEndpoint.class, Paging.key(options));
+        return r.json("POST", "/v1/webhook-endpoints/" + Requester.id(id) + "/verify", null, null, WebhookEndpoint.class, null);
     }
 
     /**
-     * Deletes an endpoint.
+     * Deletes an endpoint. The answer counts the waiting events it will not get.
      *
      * @param id the id
      * @return the answer

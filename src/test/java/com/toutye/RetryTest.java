@@ -20,9 +20,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RetryTest {
@@ -86,12 +84,11 @@ class RetryTest {
     }
 
     @Test
-    void postWithIdempotencyKeyIsRetried() {
-        t.reply(503, BOOM).reply(201, CONTACT);
-        client.contacts().create(ContactCreateParams.builder().phone("+1").build(), RequestOptions.idempotencyKey("ik-1"));
-        assertEquals(2, t.requests.size());
-        assertEquals("ik-1", t.requests.get(0).header("Idempotency-Key"));
-        assertEquals("ik-1", t.requests.get(1).header("Idempotency-Key"));
+    void postWhoseKeyTheApiDoesNotReadIsNotRetried() {
+        t.reply(503, BOOM);
+        assertThrows(ServerException.class, () -> client.contacts().create(ContactCreateParams.builder().phone("+1").build(), RequestOptions.idempotencyKey("ik-1")));
+        assertEquals(1, t.requests.size());
+        assertNull(t.last().header("Idempotency-Key"));
     }
 
     @Test
@@ -148,13 +145,12 @@ class RetryTest {
     }
 
     @Test
-    void batchFillsKeysWithoutTouchingTheCaller() throws Exception {
+    void oneKeyCoversABatch() throws Exception {
         MessageSendParams keyed = MessageSendParams.builder().to("+1").type("text").text(TextContent.of("a")).idempotencyKey("mine").build();
         MessageSendParams bare = MessageSendParams.builder().to("+2").type("text").text(TextContent.of("b")).build();
         MessageSendBatchParams batch = MessageSendBatchParams.builder().messages(keyed, bare).build();
         t.reply(503, BOOM).reply(200, "{\"accepted\":2,\"refused\":0,\"results\":[]}");
         client.messages().sendBatch(batch);
-        assertNull(bare.getIdempotencyKey());
         assertEquals(2, t.requests.size());
         String header = t.requests.get(0).header("Idempotency-Key");
         assertNotNull(header);
@@ -162,14 +158,12 @@ class RetryTest {
         JsonNode first = Json.MAPPER.readTree(t.requests.get(0).getBody()).get("messages");
         JsonNode second = Json.MAPPER.readTree(t.requests.get(1).getBody()).get("messages");
         assertEquals("mine", first.get(0).get("idempotencyKey").asText());
-        String filled = first.get(1).get("idempotencyKey").asText();
-        assertTrue(filled.length() == 36);
+        assertNull(first.get(1).get("idempotencyKey"));
         assertEquals(first, second);
-        Set<String> keys = new HashSet<>(Arrays.asList(header, filled, "mine"));
-        assertEquals(3, keys.size());
         t.reply(200, "{\"accepted\":0,\"refused\":0,\"results\":[]}");
         client.messages().sendBatch(batch, RequestOptions.idempotencyKey("batch-key"));
         assertEquals("batch-key", t.last().header("Idempotency-Key"));
+        assertEquals(first, Json.MAPPER.readTree(t.last().getBody()).get("messages"));
     }
 
     @Test
