@@ -34,7 +34,7 @@
     <connection>scm:git:https://github.com/toutye/toutye-java.git</connection>
     <developerConnection>scm:git:ssh://git@github.com/toutye/toutye-java.git</developerConnection>
     <url>https://github.com/toutye/toutye-java</url>
-    <tag>v1.0.0</tag>
+    <tag>v1.1.0</tag>
   </scm>
 
   <issueManagement>

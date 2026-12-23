@@ -22,4 +22,5 @@ jobs:
       - name: Compile the examples
         run: |
           mvn -B -q dependency:build-classpath -Dmdep.includeScope=runtime -Dmdep.outputFile=target/classpath.txt
-          javac -Xlint:all -Werror -d target/examples -cp "target/toutye-java-1.0.0.jar:$(cat target/classpath.txt)" examples/send/Send.java examples/check/Check.java
+          version=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          javac -Xlint:all -Werror -d target/examples -cp "target/toutye-java-${version}.jar:$(cat target/classpath.txt)" examples/send/Send.java examples/check/Check.java
